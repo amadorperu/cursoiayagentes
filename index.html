@@ -1,1 +1,644 @@
+<!DOCTYPE html>
 
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Prompts avanzados de retail</title>
+<style>
+    :root {
+      --bg: #050507;
+      --surface: rgba(20, 20, 24, 0.72);
+      --surface-strong: rgba(28, 28, 34, 0.92);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --primary: #6ea8ff;
+      --secondary: #9b7cff;
+      --accent: #55e6c1;
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+      --glow: 0 0 30px rgba(110, 168, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                   "SF Pro Text", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(74, 127, 255, 0.18), transparent 26%),
+        radial-gradient(circle at 88% 5%, rgba(155, 124, 255, 0.14), transparent 24%),
+        radial-gradient(circle at 50% 100%, rgba(85, 230, 193, 0.09), transparent 28%),
+        linear-gradient(180deg, #050507 0%, #0a0a0f 45%, #050507 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), transparent 80%);
+      z-index: 0;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 30px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 72px 0 28px;
+      text-align: center;
+      position: relative;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      left: 50%;
+      top: -90px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(110,168,255,.24), transparent 68%);
+      filter: blur(16px);
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 7vw, 70px);
+      line-height: .98;
+      letter-spacing: -0.045em;
+      font-weight: 780;
+      background: linear-gradient(135deg, #ffffff 8%, #c9d8ff 48%, #a98cff 78%, #7df0d1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 45px rgba(110, 168, 255, 0.12);
+      animation: titleIn .8s ease both;
+    }
+
+    .teacher {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      letter-spacing: .02em;
+      animation: fadeUp .9s .08s ease both;
+    }
+
+    .search {
+      width: min(760px, 100%);
+      margin: 34px auto 0;
+      display: block;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(18, 18, 24, 0.68);
+      color: var(--text);
+      outline: none;
+      font: inherit;
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04), var(--glow);
+      transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+      animation: fadeUp .9s .15s ease both;
+    }
+
+    .search::placeholder {
+      color: #70707d;
+    }
+
+    .search:focus {
+      border-color: rgba(110, 168, 255, 0.55);
+      box-shadow:
+        0 0 0 4px rgba(110, 168, 255, 0.1),
+        0 18px 45px rgba(0, 0, 0, 0.32),
+        0 0 34px rgba(110, 168, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      padding: 14px 0 54px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 23px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.035),
+        0 12px 36px rgba(0,0,0,.24);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      transition:
+        transform .32s cubic-bezier(.2,.8,.2,1),
+        box-shadow .32s ease,
+        border-color .32s ease,
+        background .32s ease;
+      animation: cardIn .65s ease both;
+    }
+
+    .card:nth-child(3n+1) { animation-delay: .04s; }
+    .card:nth-child(3n+2) { animation-delay: .08s; }
+    .card:nth-child(3n+3) { animation-delay: .12s; }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(110,168,255,.14), transparent 34%),
+        radial-gradient(circle at 100% 100%, rgba(155,124,255,.10), transparent 38%);
+      opacity: 0;
+      transition: opacity .3s ease;
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -70px;
+      top: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.12), transparent 70%);
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.012);
+      border-color: rgba(110,168,255,.34);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018)),
+        var(--surface-strong);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.06),
+        0 28px 70px rgba(0,0,0,.42),
+        0 0 38px rgba(110,168,255,.12);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .number {
+      display: inline-flex;
+      width: 42px;
+      height: 42px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      color: #dfe8ff;
+      font-weight: 800;
+      background:
+        linear-gradient(135deg, rgba(110,168,255,.25), rgba(155,124,255,.2));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .copy {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.045);
+      color: #dce6ff;
+      border-radius: 12px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .copy:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(110,168,255,.22), rgba(155,124,255,.2));
+      border-color: rgba(110,168,255,.34);
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    }
+
+    .copy:active {
+      transform: scale(.97);
+    }
+
+    .card h2 {
+      position: relative;
+      z-index: 1;
+      margin: 18px 0 9px;
+      font-size: 22px;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: #f6f7fb;
+    }
+
+    .utility {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 15px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .utility strong {
+      color: var(--accent);
+      font-weight: 750;
+    }
+
+    .prompt {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      padding: 16px;
+      border-radius: 17px;
+      background: rgba(5, 7, 12, 0.76);
+      border: 1px solid rgba(255,255,255,.055);
+      color: #d8dce8;
+      white-space: pre-wrap;
+      line-height: 1.62;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      max-height: 340px;
+      overflow: auto;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.025),
+        inset 0 0 28px rgba(0,0,0,.26);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(110,168,255,.45) transparent;
+    }
+
+    .prompt::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .prompt::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .prompt::-webkit-scrollbar-thumb {
+      background: linear-gradient(#6ea8ff, #9b7cff);
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      background: rgba(18,18,24,.86);
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.09);
+      box-shadow: var(--shadow), 0 0 28px rgba(85,230,193,.12);
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      transform: translateY(10px) scale(.98);
+      transition: .25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes titleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(6px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 820px) {
+      header {
+        padding-top: 52px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>Prompts avanzados de retail</h1>
+<p class="teacher">Docente: Amador Rivera Herrera</p>
+<input class="search" id="search" placeholder="Buscar prompt por utilidad o tema..." type="search"/>
+</header>
+<main class="wrap">
+<section class="grid">
+<article class="card" data-search="Dashboard comercial interactivo Analizar ventas, margen, clientes y canales en una sola vista.">
+<div class="card-head">
+<span class="number">01</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Dashboard comercial interactivo</h2>
+<p class="utility"><strong>Utilidad:</strong> Analizar ventas, margen, clientes y canales en una sola vista.</p>
+<pre class="prompt">Crea un dashboard en un único archivo HTML, CSS y JavaScript que permita cargar dataset_sintetico_retail_100.xlsx con SheetJS. Usa la hoja Dataset_Retail_100.
+
+Incluye KPIs de Venta_Neta_PEN, Margen_PEN, Margen_Pct, Unidades, Satisfaccion_1_5, NPS y devoluciones. Agrega filtros por Mes, Region, Tienda, Canal, Categoria, Segmento_Cliente y Estado_Pedido. Incorpora gráficos de barras, línea, pastel, Pareto, dispersión y distribución. Añade tabla con búsqueda, ordenamiento, paginación y exportación CSV. Trata valores faltantes y pedidos cancelados. Entrega todo en index.html.</pre>
+</article>
+<article class="card" data-search="Análisis de categorías Comparar el desempeño de las categorías del portafolio.">
+<div class="card-head">
+<span class="number">02</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Análisis de categorías</h2>
+<p class="utility"><strong>Utilidad:</strong> Comparar el desempeño de las categorías del portafolio.</p>
+<pre class="prompt">Desarrolla una aplicación HTML que cargue el Excel retail y compare Categoria y Subcategoria por Venta_Neta_PEN, Margen_PEN, Unidades, Satisfaccion_1_5 y NPS. Muestra ranking, participación porcentual, crecimiento mensual y productos con resultados atípicos. Incluye filtros y conclusiones calculadas desde los datos.</pre>
+</article>
+<article class="card" data-search="Simulador de promociones Evaluar el impacto de descuentos en ventas y rentabilidad.">
+<div class="card-head">
+<span class="number">03</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Simulador de promociones</h2>
+<p class="utility"><strong>Utilidad:</strong> Evaluar el impacto de descuentos en ventas y rentabilidad.</p>
+<pre class="prompt">Crea un simulador HTML basado en el dataset retail. Permite seleccionar Categoria, Producto y Canal, y modificar Unidades, Precio_Unitario_PEN, Descuento_Pct y Costo_Unitario_PEN. Calcula Venta_Bruta_PEN, Venta_Neta_PEN, Margen_PEN y Margen_Pct para escenarios conservador, base y optimista. Compara cada escenario con los registros históricos.</pre>
+</article>
+<article class="card" data-search="Mapa de tiendas Identificar las tiendas y regiones con mejor desempeño.">
+<div class="card-head">
+<span class="number">04</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Mapa de tiendas</h2>
+<p class="utility"><strong>Utilidad:</strong> Identificar las tiendas y regiones con mejor desempeño.</p>
+<pre class="prompt">Crea una aplicación web que cargue Dataset_Retail_100 y muestre el rendimiento por Region, Ciudad y Tienda. Usa KPIs, ranking, mapa esquemático del Perú o tarjetas regionales, y gráficos de ventas, margen, satisfacción y devoluciones. Incluye filtros por mes, categoría y canal.</pre>
+</article>
+<article class="card" data-search="Explorador de productos Encontrar productos rentables, populares o con riesgo.">
+<div class="card-head">
+<span class="number">05</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Explorador de productos</h2>
+<p class="utility"><strong>Utilidad:</strong> Encontrar productos rentables, populares o con riesgo.</p>
+<pre class="prompt">Desarrolla un explorador HTML de Producto y Marca. Clasifica productos por Venta_Neta_PEN, Margen_Pct, Unidades, Calificacion_Producto_1_5, Devolucion y Stock_Final. Incluye búsqueda, filtros, semáforos de riesgo y una ficha detallada por producto.</pre>
+</article>
+<article class="card" data-search="Reporte ejecutivo imprimible Generar un informe filtrado para toma de decisiones.">
+<div class="card-head">
+<span class="number">06</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Reporte ejecutivo imprimible</h2>
+<p class="utility"><strong>Utilidad:</strong> Generar un informe filtrado para toma de decisiones.</p>
+<pre class="prompt">Construye una aplicación web que cargue el Excel y genere un reporte ejecutivo por Mes, Tienda, Canal o Categoria. El reporte debe incluir KPIs, gráficos, hallazgos, riesgos, recomendaciones y tabla de detalle. Añade estilos de impresión y el nombre del docente Amador Rivera Herrera.</pre>
+</article>
+<article class="card" data-search="Analizador de experiencia Relacionar satisfacción, NPS, entregas y devoluciones.">
+<div class="card-head">
+<span class="number">07</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Analizador de experiencia</h2>
+<p class="utility"><strong>Utilidad:</strong> Relacionar satisfacción, NPS, entregas y devoluciones.</p>
+<pre class="prompt">Crea una aplicación HTML para analizar Satisfaccion_1_5, NPS, Tiempo_Entrega_Dias, Devolucion y Calificacion_Producto_1_5. Incluye correlaciones visuales, segmentación por Canal y Categoria, alertas y una lista priorizada de causas potenciales basadas únicamente en los datos.</pre>
+</article>
+<article class="card" data-search="Control de stock Detectar productos con riesgo de quiebre o sobrestock.">
+<div class="card-head">
+<span class="number">08</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Control de stock</h2>
+<p class="utility"><strong>Utilidad:</strong> Detectar productos con riesgo de quiebre o sobrestock.</p>
+<pre class="prompt">Desarrolla una herramienta HTML que analice Stock_Final, Unidades, Producto, Tienda y Categoria. Clasifica cada registro en riesgo de quiebre, stock saludable o posible sobrestock. Incluye filtros, ranking y recomendaciones calculadas.</pre>
+</article>
+<article class="card" data-search="Importación y control de calidad Validar automáticamente el archivo retail en Google Sheets.">
+<div class="card-head">
+<span class="number">09</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Importación y control de calidad</h2>
+<p class="utility"><strong>Utilidad:</strong> Validar automáticamente el archivo retail en Google Sheets.</p>
+<pre class="prompt">Crea un Google Apps Script que convierta dataset_sintetico_retail_100.xlsx a Google Sheets y valide la hoja Dataset_Retail_100. Verifica las 30 columnas, IDs únicos, tipos de datos, valores faltantes, rangos, descuentos atípicos y coherencia entre Estado_Pedido y Venta_Neta_PEN. Genera una hoja CONTROL_CALIDAD sin modificar los datos originales.</pre>
+</article>
+<article class="card" data-search="Alertas de rentabilidad Detectar ventas con margen insuficiente.">
+<div class="card-head">
+<span class="number">10</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Alertas de rentabilidad</h2>
+<p class="utility"><strong>Utilidad:</strong> Detectar ventas con margen insuficiente.</p>
+<pre class="prompt">Desarrolla un Google Apps Script que cree alertas cuando Margen_Pct sea menor a 20%, Descuento_Pct supere 25% o Margen_PEN sea negativo. Genera una hoja ALERTAS_RENTABILIDAD con ID_Venta, Producto, Tienda, Canal, indicador, valor y severidad.</pre>
+</article>
+<article class="card" data-search="Alertas de experiencia Priorizar casos críticos de clientes y entregas.">
+<div class="card-head">
+<span class="number">11</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Alertas de experiencia</h2>
+<p class="utility"><strong>Utilidad:</strong> Priorizar casos críticos de clientes y entregas.</p>
+<pre class="prompt">Crea un script que detecte Satisfaccion_1_5 menor a 3.5, NPS negativo, Tiempo_Entrega_Dias mayor a 7, Devolucion igual a Sí o Calificacion_Producto_1_5 menor a 3.5. Registra las alertas y envía un correo HTML consolidado.</pre>
+</article>
+<article class="card" data-search="Reporte PDF por tienda Crear informes automáticos para cada punto de venta.">
+<div class="card-head">
+<span class="number">12</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Reporte PDF por tienda</h2>
+<p class="utility"><strong>Utilidad:</strong> Crear informes automáticos para cada punto de venta.</p>
+<pre class="prompt">Crea una automatización en Google Apps Script que genere un PDF por Tienda. Incluye Venta_Neta_PEN, Margen_PEN, Margen_Pct, Unidades, satisfacción, NPS, devoluciones y productos con stock bajo. Guarda los reportes en Drive y registra sus enlaces.</pre>
+</article>
+<article class="card" data-search="Workflow de descuentos Controlar descuentos altos antes de su aprobación.">
+<div class="card-head">
+<span class="number">13</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Workflow de descuentos</h2>
+<p class="utility"><strong>Utilidad:</strong> Controlar descuentos altos antes de su aprobación.</p>
+<pre class="prompt">Diseña un workflow con Google Apps Script para registros con Descuento_Pct superior a 20%. Envía una solicitud de aprobación, registra la decisión, el aprobador, la fecha y el comentario en una hoja APROBACIONES. No edites Dataset_Retail_100.</pre>
+</article>
+<article class="card" data-search="Web App de ventas Consultar y gestionar una copia operativa de las transacciones.">
+<div class="card-head">
+<span class="number">14</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Web App de ventas</h2>
+<p class="utility"><strong>Utilidad:</strong> Consultar y gestionar una copia operativa de las transacciones.</p>
+<pre class="prompt">Construye una Web App con Google Apps Script y HTMLService que lea Dataset_Retail_100 y cree una hoja COPIA_OPERATIVA para operaciones CRUD. Incluye filtros, detalle, edición validada, creación de nuevos registros y auditoría.</pre>
+</article>
+<article class="card" data-search="Presentación automática Convertir el dataset en una presentación ejecutiva.">
+<div class="card-head">
+<span class="number">15</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Presentación automática</h2>
+<p class="utility"><strong>Utilidad:</strong> Convertir el dataset en una presentación ejecutiva.</p>
+<pre class="prompt">Crea un Google Apps Script que genere una presentación de Google Slides con ventas por categoría, margen por tienda, evolución mensual, canales, satisfacción, NPS, entregas, devoluciones y stock. Incluye una portada con el docente Amador Rivera Herrera y exporta a PDF.</pre>
+</article>
+<article class="card" data-search="Seguimiento de pedidos Programar acciones para pedidos críticos.">
+<div class="card-head">
+<span class="number">16</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Seguimiento de pedidos</h2>
+<p class="utility"><strong>Utilidad:</strong> Programar acciones para pedidos críticos.</p>
+<pre class="prompt">Desarrolla un script que identifique pedidos En tránsito con Tiempo_Entrega_Dias alto, NPS negativo o satisfacción baja. Crea eventos de seguimiento en Google Calendar y evita duplicados mediante el ID_Venta.</pre>
+</article>
+<article class="card" data-search="Análisis exploratorio Limpiar y comprender el comportamiento general del retail.">
+<div class="card-head">
+<span class="number">17</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Análisis exploratorio</h2>
+<p class="utility"><strong>Utilidad:</strong> Limpiar y comprender el comportamiento general del retail.</p>
+<pre class="prompt">Crea un proyecto en Python con pandas que lea Dataset_Retail_100. Realiza perfil de datos, nulos, duplicados, validación de rangos, detección de atípicos, estadísticas descriptivas, KPIs y análisis por Categoria, Canal, Tienda, Mes y Segmento_Cliente. Exporta un reporte HTML y un Excel limpio.</pre>
+</article>
+<article class="card" data-search="Dashboard con Streamlit Explorar ventas y rentabilidad mediante una aplicación Python.">
+<div class="card-head">
+<span class="number">18</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Dashboard con Streamlit</h2>
+<p class="utility"><strong>Utilidad:</strong> Explorar ventas y rentabilidad mediante una aplicación Python.</p>
+<pre class="prompt">Crea una aplicación Streamlit que cargue el Excel retail. Incluye filtros, KPIs, gráficos interactivos, análisis de productos, tiendas, canales, experiencia, devoluciones y stock. Permite descargar los datos filtrados y un reporte ejecutivo.</pre>
+</article>
+<article class="card" data-search="API REST de retail Exponer los datos y KPIs mediante servicios web.">
+<div class="card-head">
+<span class="number">19</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>API REST de retail</h2>
+<p class="utility"><strong>Utilidad:</strong> Exponer los datos y KPIs mediante servicios web.</p>
+<pre class="prompt">Diseña una API REST con FastAPI que importe Dataset_Retail_100 a SQLite. Crea endpoints para registros, productos, tiendas, categorías, KPIs, alertas y simulaciones de descuentos. Incluye validación, paginación, pruebas y documentación OpenAPI.</pre>
+</article>
+<article class="card" data-search="Predicción de devolución Estimar la probabilidad de que una venta sea devuelta.">
+<div class="card-head">
+<span class="number">20</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Predicción de devolución</h2>
+<p class="utility"><strong>Utilidad:</strong> Estimar la probabilidad de que una venta sea devuelta.</p>
+<pre class="prompt">Crea un pipeline de machine learning para predecir Devolucion usando variables disponibles antes del resultado. Incluye preparación, imputación, codificación, división estratificada, comparación de modelos, métricas, matriz de confusión e interpretabilidad. Advierte que el dataset tiene solo 100 registros.</pre>
+</article>
+<article class="card" data-search="Predicción de satisfacción Estimar satisfacción baja a partir de la operación.">
+<div class="card-head">
+<span class="number">21</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Predicción de satisfacción</h2>
+<p class="utility"><strong>Utilidad:</strong> Estimar satisfacción baja a partir de la operación.</p>
+<pre class="prompt">Desarrolla un modelo para predecir si Satisfaccion_1_5 será menor a 3.5. Usa variables de producto, tienda, canal, entrega, precio, descuento y segmento. Evita fuga de datos, compara modelos y explica los factores más relevantes.</pre>
+</article>
+<article class="card" data-search="Pipeline ETL Transformar el Excel en datos limpios y reutilizables.">
+<div class="card-head">
+<span class="number">22</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Pipeline ETL</h2>
+<p class="utility"><strong>Utilidad:</strong> Transformar el Excel en datos limpios y reutilizables.</p>
+<pre class="prompt">Crea un pipeline ETL en Python que extraiga Dataset_Retail_100, valide columnas, estandarice categorías, trate valores faltantes, detecte atípicos y cree variables derivadas como Venta_por_Unidad, Nivel_Margen, Riesgo_Stock y Riesgo_Experiencia. Guarda CSV, Parquet y SQLite.</pre>
+</article>
+<article class="card" data-search="Generador de reportes Producir reportes automáticos por tienda y categoría.">
+<div class="card-head">
+<span class="number">23</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Generador de reportes</h2>
+<p class="utility"><strong>Utilidad:</strong> Producir reportes automáticos por tienda y categoría.</p>
+<pre class="prompt">Crea una solución Python que genere un Excel consolidado y un reporte HTML o PDF por Tienda y Categoria. Incluye gráficos, KPIs, productos críticos, devoluciones, experiencia y stock. Registra los archivos generados y los errores.</pre>
+</article>
+<article class="card" data-search="Optimización de inventario Proponer niveles de stock según ventas y rentabilidad.">
+<div class="card-head">
+<span class="number">24</span>
+<button class="copy" type="button">Copiar</button>
+</div>
+<h2>Optimización de inventario</h2>
+<p class="utility"><strong>Utilidad:</strong> Proponer niveles de stock según ventas y rentabilidad.</p>
+<pre class="prompt">Crea un modelo en Python con OR-Tools o PuLP que recomiende asignación de stock por Producto y Tienda. Usa Unidades, Margen_PEN, Margen_Pct y Stock_Final. Maximiza margen esperado bajo restricciones de inventario, cobertura mínima y capacidad. Exporta la solución a Excel.</pre>
+</article>
+</section>
+</main>
+<div class="toast" id="toast">Prompt copiado</div>
+<script>
+    const cards = [...document.querySelectorAll(".card")];
+    const search = document.getElementById("search");
+    const toast = document.getElementById("toast");
+
+    function normalize(text) {
+      return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    search.addEventListener("input", () => {
+      const term = normalize(search.value.trim());
+      cards.forEach(card => {
+        const content = normalize(card.innerText + " " + (card.dataset.search || ""));
+        card.classList.toggle("hidden", term && !content.includes(term));
+      });
+    });
+
+    function showToast() {
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    document.querySelectorAll(".copy").forEach(button => {
+      button.addEventListener("click", async () => {
+        const prompt = button.closest(".card").querySelector(".prompt").innerText;
+        await navigator.clipboard.writeText(prompt);
+        showToast();
+      });
+    });
+  </script>
+</body>
+</html>
